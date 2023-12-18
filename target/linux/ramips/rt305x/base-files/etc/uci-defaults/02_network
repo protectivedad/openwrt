@@ -1,0 +1,34 @@
+
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+ramips_setup_wwan()
+{
+	local board="$1"
+
+	case $board in
+	belkin,f7c030|\
+	dlink,dsp-w115)
+	        # already configured don't touch
+		uci -q get network.wlan >/dev/null || {
+			uci set network.wlan=interface
+			uci set network.wlan.proto='static'
+			uci add_list network.wlan.ipaddr='192.168.1.1/24'
+		}
+
+	        # already configured don't touch
+		uci -q get network.wwan >/dev/null || {
+			uci set network.wwan=interface
+			uci set network.wwan.proto='dhcp'
+		}
+
+		uci commit network
+		;;
+	esac
+}
+
+board=$(board_name)
+ramips_setup_wwan $board
+
+exit 0

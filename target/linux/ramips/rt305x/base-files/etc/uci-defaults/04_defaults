@@ -1,0 +1,37 @@
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+ramips_setup_defaults()
+{
+	local board="$1"
+
+	case $board in
+	belkin,f7c030)
+		source <(strings /dev/mtd9 | grep -E '^SerialNumber')
+		if [ ${#SerialNumber} -gt 7 ]; then
+			LAST3=${SerialNumber: -3}
+			SSID1=WeMo-Light-${LAST3}
+			ssid1=$(echo "${SSID1#*SSID1=}" | awk '{print tolower($0)}')
+		else
+			AuthoMode=none
+			ssid1=wemo-light-452
+		fi
+		;;
+
+	dlink,dsp-w115)
+		SSID1=$(strings /dev/mtd1 | grep -E '^SSID1=')
+		ssid1=$(echo "${SSID1#*SSID1=}" | awk '{print tolower($0)}')
+		;;
+	esac
+
+	[ -n "${ssid1}" ] && {
+		uci set system.@system[0].hostname="${ssid1}"
+		uci commit system
+	}
+}
+
+board=$(board_name)
+ramips_setup_defaults $board
+
+exit 0
