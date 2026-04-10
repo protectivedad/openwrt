@@ -1,0 +1,26 @@
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+ramips_setup_defaults()
+{
+	local board="$1"
+
+	case $board in
+	belkin,f7c063)
+		source <(strings /dev/mtd12 | grep -E '^SerialNumber')
+		if [ ${#SerialNumber} -gt 7 ]; then
+			LAST3=${SerialNumber: -3}
+			SSID1=WeMo-Mini-${LAST3}
+			ssid1=$(echo "${SSID1#*SSID1=}" | awk '{print tolower($0)}')
+		else
+			AuthoMode=none
+			ssid1=wemo-mini-007
+		fi
+		;;
+}
+
+board=$(board_name)
+ramips_setup_defaults $board
+
+exit 0

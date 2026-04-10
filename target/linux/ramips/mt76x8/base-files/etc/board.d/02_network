@@ -263,6 +263,11 @@ ramips_setup_interfaces()
 		ucidef_add_switch "switch0" \
 			"0:lan:2" "1:lan:1" "4:wan" "6@eth0"
 		;;
+	belkin,f7c063)
+		ucidef_set_interface "wlan" \
+			protocol "static" ipaddr "192.168.1.1" netmask "255.255.255.0"
+		ucidef_set_interface "wwan" protocol "dhcp"
+		;;
 	esac
 }
 
