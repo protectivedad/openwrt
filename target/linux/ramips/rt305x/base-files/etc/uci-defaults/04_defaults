@@ -8,6 +8,7 @@ ramips_setup_defaults()
 
 	case $board in
 	belkin,f7c030)
+		# fix-me: may no longer be necessary
 		source <(strings /dev/mtd9 | grep -E '^SerialNumber')
 		if [ ${#SerialNumber} -gt 7 ]; then
 			LAST3=${SerialNumber: -3}
@@ -18,12 +19,6 @@ ramips_setup_defaults()
 			ssid1=wemo-light-452
 		fi
 		;;
-
-	dlink,dsp-w115)
-		SSID1=$(strings /dev/mtd1 | grep -E '^SSID1=')
-		ssid1=$(echo "${SSID1#*SSID1=}" | awk '{print tolower($0)}')
-		;;
-	esac
 
 	[ -n "${ssid1}" ] && {
 		uci set system.@system[0].hostname="${ssid1}"

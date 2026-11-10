@@ -10,14 +10,14 @@ ramips_setup_wwan()
 	case $board in
 	belkin,f7c030|\
 	dlink,dsp-w115)
-	        # already configured don't touch
+		# already configured don't touch
 		uci -q get network.wlan >/dev/null || {
 			uci set network.wlan=interface
 			uci set network.wlan.proto='static'
 			uci add_list network.wlan.ipaddr='192.168.1.1/24'
 		}
 
-	        # already configured don't touch
+		# already configured don't touch
 		uci -q get network.wwan >/dev/null || {
 			uci set network.wwan=interface
 			uci set network.wwan.proto='dhcp'

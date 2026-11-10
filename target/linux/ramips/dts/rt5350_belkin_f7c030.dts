@@ -6,7 +6,7 @@
 
 / {
 	compatible = "belkin,f7c030", "ralink,rt5350-soc";
-	model = "Belkin F7C030";
+	model = "Wemo Smart Light Switch";
 
 	aliases {
 		led-boot = &status_normal;

@@ -8,7 +8,7 @@
 
 / {
 	compatible = "belkin,f7c063", "mediatek,mt7628an-soc";
-	model = "Belkin F7C063";
+	model = "Wemo Mini Smart Plug";
 
 	aliases {
 		led-boot = &relay_on;

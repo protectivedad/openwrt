@@ -1,0 +1,21 @@
+
+. /lib/functions.sh
+. /lib/functions/uci-defaults.sh
+. /lib/functions/system.sh
+
+ramips_setup_hardening()
+{
+	local board="$1"
+
+	case $board in
+	dlink,dsp-w115)
+		uci set system.@system[0].ttylogin='1'
+		uci commit system
+		;;
+	esac
+}
+
+board=$(board_name)
+ramips_setup_hardening $board
+
+exit 0
