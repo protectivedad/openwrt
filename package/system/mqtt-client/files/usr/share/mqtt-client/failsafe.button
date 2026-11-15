@@ -1,0 +1,17 @@
+#!/bin/sh
+
+[ "${TYPE}" = "switch" ] && return 0
+
+. /lib/functions.sh
+
+board=$(board_name)
+
+case $board in
+belkin,f7c030)
+	[ "${BUTTON}" != "reset" ] && return 0
+	;;
+esac
+
+echo ${BUTTON} > /tmp/failsafe_button
+
+return 0

@@ -1,0 +1,54 @@
+#!/bin/sh
+
+failsafe_wifi() {
+	# 1. Load Wi-Fi modules and wait for phy0
+	/sbin/kmodloader /etc/modules.d/
+	local i=0
+	while [ ! -d /sys/class/ieee80211/phy0 ] && [ $i -lt 20 ]; do
+		sleep 1
+		i=$((i + 1))
+	done
+
+	# 2. Create the AP interface on phy0
+	local ifname="phy0-ap0"
+	/usr/sbin/iw phy phy0 interface add "$ifname" type __ap
+
+	# 3. Bring up loopback and AP interface with failsafe IP
+	ip link set lo up
+	ip link set "$ifname" up
+	ip addr add 192.168.1.1/24 dev "$ifname"
+
+	# 4. Start BusyBox udhcpd FIRST so DHCP is ready as soon as clients associate
+	touch /tmp/udhcpd.leases
+	cat << EOF > /tmp/udhcpd-failsafe.conf
+start 192.168.1.100
+end 192.168.1.150
+interface ${ifname}
+lease_file /tmp/udhcpd.leases
+option subnet 255.255.255.0
+option router 192.168.1.1
+EOF
+	/usr/sbin/udhcpd /tmp/udhcpd-failsafe.conf
+
+	# 5. Start ubusd so hostapd.uc initializes cleanly without ReferenceError
+	mkdir -p /var/run/ubus
+	/sbin/ubusd </dev/null >/dev/null 2>&1 &
+	i=0
+	while [ ! -S /var/run/ubus/ubus.sock ] && [ $i -lt 20 ]; do
+		sleep 1
+		i=$((i + 1))
+	done
+
+	# 6. Start emergency hostapd daemonized (-B) and log to /tmp/hostapd.log
+	cat << EOF > /tmp/hostapd-failsafe.conf
+interface=${ifname}
+driver=nl80211
+ssid=OpenWrt.Failsafe
+hw_mode=g
+channel=6
+auth_algs=1
+EOF
+	/usr/sbin/hostapd -B /tmp/hostapd-failsafe.conf
+}
+
+boot_hook_add failsafe failsafe_wifi

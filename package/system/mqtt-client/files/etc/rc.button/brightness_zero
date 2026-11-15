@@ -1,0 +1,4 @@
+#!/bin/sh
+
+[ "${ACTION}" = "released" ] && exec /usr/bin/brightness_control.sh
+
