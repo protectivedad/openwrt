@@ -225,11 +225,15 @@ try:
 except Exception:
 	try:
 		https_signal = pyb.LED("alert:status")
-		indicate_https()
-		mqtts_signal = pyb.LED("alert:status")
-		mqtts_signal.on()
 	except Exception:
 		pass
+indicate_https()
+
+try:
+	mqtts_signal = pyb.LED("alert:status")
+	mqtts_signal.on()
+except Exception:
+	pass
 
 # SIGUSR1 - publish
 signal.signal(16, publish)
