@@ -62,7 +62,7 @@ def check_error(ret):
     # should be restarted).
     if ret == -1:
         e = uos.errno()
-        if e == errno_.EINTR:
+        if e == getattr(errno_, "EINTR", 4):
             return True
         raise OSError(e)
 
