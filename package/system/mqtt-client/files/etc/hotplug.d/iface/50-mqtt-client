@@ -1,8 +1,40 @@
+#!/bin/sh
 
 . /lib/functions.sh
 
-if [ "$ACTION" = "ifup" ]; then
-	config_load mqtt-client
-	config_get enabled $INTERFACE enabled 0
-	[ "1" = "$enabled" ] && /usr/bin/micropython -m /usr/bin/mqtt-client.mpy $INTERFACE &
-fi
+[ -n "$INTERFACE" ] || exit 0
+
+config_load mqtt-client
+config_get_bool enabled "$INTERFACE" enabled 0
+[ "$enabled" -eq 1 ] || exit 0
+
+PIDFILE="/run/mqtt-client-${INTERFACE}.pid"
+
+exec 9>"/run/mqtt-client-${INTERFACE}.lock"
+flock -x 9 || exit 1
+
+stop_client() {
+	if [ -f "$PIDFILE" ]; then
+		PID=$(cat "$PIDFILE" 2>/dev/null)
+		if [ -n "$PID" ] && [ -d "/proc/$PID" ]; then
+			kill -TERM "$PID" 2>/dev/null
+			for i in 1 2 3; do
+				[ ! -d "/proc/$PID" ] && break
+				sleep 1
+			done
+			[ -d "/proc/$PID" ] && kill -KILL "$PID" 2>/dev/null
+		fi
+		rm -f "$PIDFILE"
+	fi
+}
+
+case "$ACTION" in
+	ifup)
+		stop_client
+		start-stop-daemon -S -b -m -p "$PIDFILE" \
+			-x /usr/bin/micropython -- -m /usr/bin/mqtt-client.mpy "$INTERFACE" 9>&-
+		;;
+	ifdown)
+		stop_client
+		;;
+esac
